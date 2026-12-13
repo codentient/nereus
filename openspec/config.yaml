@@ -8,13 +8,14 @@ context: |
   different in kind:
   - License: Apache 2.0 + Commons Clause. Every feature is free, no freemium tiers,
     ever. The software itself may not be sold; value-add products built on top may.
-  - Stack, 100% Go: a single binary; Temporal for durable agent execution (heartbeats,
-    task workflows, human-approval waits); Google ADK (adk-go) as the agent runtime —
-    every employee is an ADK agent; the UI is server-rendered HTML (Go html/template
-    plus HTMX fragments, live updates over SSE), no SPA build step.
-  - Local-first: single node, SQLite storage, embedded Temporal for v0 with a config
-    seam for an external Temporal cluster. No cloud features. v0 has no accounts:
-    a single operator on localhost.
+  - Stack, 100% Go: a single binary with no external services; Google ADK (adk-go)
+    as the agent runtime — every employee is an ADK agent; agent execution is
+    checkpointed in-process (each step recorded as it completes; a crashed run is
+    marked interrupted and retryable) behind an executor seam that admits an external
+    backend (e.g. Temporal via Helm chart) later; the UI is server-rendered HTML
+    (Go html/template plus HTMX fragments, live updates over SSE), no SPA build step.
+  - Local-first: single node, SQLite storage, one process, no external services.
+    No cloud features. v0 has no accounts: a single operator on localhost.
   Deferred (not v0, never smuggle into v0 specs): multi-user accounts and auth;
   external harness adapters (Claude Code, Codex runners); plugin marketplace;
   multi-node scaling; mobile clients.
@@ -46,13 +47,12 @@ rules:
     - Say if the change is in v0 scope; deferred features must be named, never smuggled in
     - Name the stack components the change touches (Temporal, ADK, UI, storage)
   specs:
-    - Specify externally observable behavior: web UI flows, persisted state, audit events,
-      and what survives a restart
-    - State where execution lives (Temporal workflow vs activity vs plain server code) and
+    - Specify externally observable behavior — web UI flows, persisted state, audit events, and what survives a restart
+    - State where execution lives (in-process executor vs external backend) and
       what happens when the process restarts mid-operation
   design:
     - Put agent-runtime specifics behind the ADK runner seam and execution behind the
-      Temporal seam; justify every decision against the code standards in context
+      executor seam; justify every decision against the code standards in context
   tasks:
     - Use unique numeric task IDs and keep each checkbox and its verification on one line
     - Every task that adds production code MUST state its line/branch coverage expectation or verify it in the checkbox
@@ -64,4 +64,4 @@ operations:
       - Verify with go build, golangci-lint run, and go test ./...; report which actually ran
   archive:
     guidance:
-      - Check merged specs still state the v0 perimeter and the two seams (ADK runner, Temporal)
+      - Check merged specs still state the v0 perimeter and the two seams (ADK runner, executor)

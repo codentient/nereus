@@ -18,11 +18,12 @@ implemented yet.
 
 ## Stack
 
-- **Go** — a single binary; no runtime dependencies to install.
-- **Temporal** — durable agent execution: heartbeats, task workflows, and
-  human-approval waits survive restarts and crashes.
+- **Go** — a single binary with no external services to install or operate.
 - **Google ADK** (`adk-go`) — every employee is an ADK agent: instructions,
   tools, and model defined per agent.
+- **Checkpointed execution** — agent work records every step as it completes;
+  a crash interrupts the run for retry instead of losing it, and approval
+  waits cost nothing while they wait.
 - **HTML over HTMX** — server-rendered HTML fragments with live updates over
   SSE; no SPA build step.
 
