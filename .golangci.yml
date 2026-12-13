@@ -1,0 +1,17 @@
+# golangci-lint v2 configuration. The default linter set is listed
+# explicitly so that changing it requires a deliberate edit here.
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

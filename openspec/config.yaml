@@ -1,0 +1,67 @@
+schema: spec-driven
+
+context: |
+  nereus is the open control plane for AI agent companies. Pre-alpha, greenfield.
+  One self-hosted deployment runs companies; every employee is an AI agent; the org
+  chart, the task hierarchy (every task traces back to the company goal), budgets,
+  approvals, and the audit trail live in one product. Inspired by Paperclip but
+  different in kind:
+  - License: Apache 2.0 + Commons Clause. Every feature is free, no freemium tiers,
+    ever. The software itself may not be sold; value-add products built on top may.
+  - Stack, 100% Go: a single binary; Temporal for durable agent execution (heartbeats,
+    task workflows, human-approval waits); Google ADK (adk-go) as the agent runtime —
+    every employee is an ADK agent; the UI is server-rendered HTML (Go html/template
+    plus HTMX fragments, live updates over SSE), no SPA build step.
+  - Local-first: single node, SQLite storage, embedded Temporal for v0 with a config
+    seam for an external Temporal cluster. No cloud features. v0 has no accounts:
+    a single operator on localhost.
+  Deferred (not v0, never smuggle into v0 specs): multi-user accounts and auth;
+  external harness adapters (Claude Code, Codex runners); plugin marketplace;
+  multi-node scaling; mobile clients.
+  Write all artifacts in simple, concise language.
+
+  Code standards (apply to every artifact that produces or touches code):
+  - Language: Go, latest stable (>= 1.27). Run `go version` to confirm the toolchain; do not downgrade.
+  - Idiomatic Go: stdlib-first, small interfaces, obvious code over cleverness; gofmt/goimports-clean;
+    no unjustified dependencies; no reflection, magic, or codegen without a clear reason.
+  - Error management: wrap errors with context (`fmt.Errorf("...: %w", err)`); branch on
+    typed errors where callers must act; bounded retries with backoff for transient failures
+    (never an unbounded loop, never swallowed errors); every failure path produces a
+    readable message and a non-zero exit, never a panic.
+  - Logging: stdlib `log/slog` with structured fields to stderr; one line per meaningful
+    step or failure with the operation and the offending input; no log spam; no secrets.
+  - Comments: godoc on exported identifiers; non-obvious branches and decisions carry a
+    comment explaining WHY, not WHAT; no commented-out dead code.
+  - Clean code: single responsibility; small functions; no god objects, no duplication,
+    no dead code, no feature flags, meaningful names everywhere.
+  - Testing: `github.com/stretchr/testify` (`require` for fatal assertions, `assert` for non-fatal);
+    table-driven tests; coverage beyond 90% lines AND branches, enforced per change; every code
+    task states its coverage target and verifies it.
+  - UI: server-rendered fragments only; every UI task is verified in a real browser, not just
+    compiled. The design follows the Hallmark floor: tokens declared at :root, no literal
+    colors or font-family outside the token block, sloplint-clean.
+
+rules:
+  proposal:
+    - Say if the change is in v0 scope; deferred features must be named, never smuggled in
+    - Name the stack components the change touches (Temporal, ADK, UI, storage)
+  specs:
+    - Specify externally observable behavior: web UI flows, persisted state, audit events,
+      and what survives a restart
+    - State where execution lives (Temporal workflow vs activity vs plain server code) and
+      what happens when the process restarts mid-operation
+  design:
+    - Put agent-runtime specifics behind the ADK runner seam and execution behind the
+      Temporal seam; justify every decision against the code standards in context
+  tasks:
+    - Use unique numeric task IDs and keep each checkbox and its verification on one line
+    - Every task that adds production code MUST state its line/branch coverage expectation or verify it in the checkbox
+    - UI tasks must be verified in a browser
+
+operations:
+  apply:
+    guidance:
+      - Verify with go build, golangci-lint run, and go test ./...; report which actually ran
+  archive:
+    guidance:
+      - Check merged specs still state the v0 perimeter and the two seams (ADK runner, Temporal)
