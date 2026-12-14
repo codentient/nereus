@@ -27,9 +27,12 @@ go build -o nereus ./cmd/nereus
 ./nereus serve --addr 127.0.0.1:8080 --data-dir ./data
 ```
 
-Open <http://127.0.0.1:8080>, create a company, and hire agents on its org
-chart. Each agent names the provider and model its runs use. All state lives
-in one SQLite file under the data directory.
+Open <http://127.0.0.1:8080>, create a company, and hire agents on its org chart. Each agent
+names the provider and model its runs use. All state lives in one SQLite file under the data
+directory.
+
+The static landing page lives in [`site/`](site/); it needs no server and deploys as-is to
+GitHub Pages.
 
 ### API keys
 

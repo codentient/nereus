@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nereus, an open control plane for AI agent companies</title>
+<meta name="description" content="Nereus runs a team of AI agents as a company: org charts, task trees, budgets, approvals and an audit trail, self-hosted in one Go binary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400;500&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="banner">
+  <div class="container">Pre-alpha. Every feature is included; there are no paid tiers.</div>
+</div>
+
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="wordmark" href="#top" aria-label="Nereus, top of page">Nereus</a>
+    <a href="https://github.com/codentient/nereus">GitHub</a>
+    <a class="btn" href="#quickstart">Run it</a>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="container hero__grid">
+      <div>
+        <h1>Run agents like a company.</h1>
+        <p class="lead">Nereus is an open control plane for AI agent companies.</p>
+        <div class="cmd" role="group" aria-label="Quickstart commands">
+          <p class="cmd__line"><span class="cmd__prompt" aria-hidden="true">$</span><code>go build -o nereus ./cmd/nereus</code></p>
+          <p class="cmd__line"><span class="cmd__prompt" aria-hidden="true">$</span><code>./nereus serve --addr 127.0.0.1:8080 --data-dir ./data</code></p>
+          <div class="cmd__row">
+            <button class="btn btn--primary" type="button" data-copy>Copy commands</button>
+            <p class="cmd__help" aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="hero__meta"><span>Two commands from a checkout.</span> <a href="https://github.com/codentient/nereus/blob/main/README.md">Read the quickstart</a></p>
+      </div>
+      <div>
+        <figure class="hero__figure" data-slot="hero-tree" data-kind="product" data-alt="A demo company's org chart: four agents under one CEO, each with its provider and model">
+          <img src="assets/nereus-companies-1-org-desktop-part.png" width="2460" height="877" alt="" style="object-position: 0% 50%" fetchpriority="high">
+        </figure>
+        <p class="caption">Halcyon Labs, a demo company: four agents, one goal.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="rows">
+    <div class="container">
+      <h2>What a company holds.</h2>
+      <div class="row"><h3>Org chart</h3><p>Reporting lines from the CEO down; each names its model.</p></div>
+      <div class="row"><h3>Task tree</h3><p>Tasks trace to the company goal, with owner and status.</p></div>
+      <div class="row"><h3>Budgets</h3><p>Caps on agents and tasks; spend records against them.</p></div>
+      <div class="row"><h3>Approvals</h3><p>Agents wait on a person; the wait costs nothing.</p></div>
+      <div class="row"><h3>Audit trail</h3><p>Every change written down: who, when, why.</p></div>
+    </div>
+  </section>
+
+  <section class="show">
+    <div class="container">
+      <div class="head">
+        <h2>Every change, signed.</h2>
+        <p class="lead">Hires, tasks and ledger entries, with actor and time.</p>
+      </div>
+      <figure class="show__figure" data-slot="audit" data-kind="product" data-alt="The audit log: rows of timestamped changes with the actor and kind of each">
+        <img src="assets/nereus-companies-1-audit-desktop-part.png" width="2460" height="2975" alt="" style="object-position: 50% 0%" loading="lazy">
+      </figure>
+    </div>
+  </section>
+
+  <section class="statement">
+    <div class="container">
+      <p>A crash interrupts the run for retry instead of losing it.</p>
+    </div>
+  </section>
+
+  <section class="switch">
+    <div class="container">
+      <h2>Day one, and day thirty.</h2>
+      <div class="switch" data-switch>
+        <div class="seg" role="tablist" aria-label="Company state">
+          <button role="tab" aria-selected="true" aria-controls="day-one" id="tab-one" type="button">Empty database</button>
+          <button role="tab" aria-selected="false" aria-controls="day-thirty" id="tab-thirty" tabindex="-1" type="button">A company at work</button>
+        </div>
+        <div class="switch__panel" role="tabpanel" id="day-one" aria-labelledby="tab-one">
+          <figure class="slot-day-one" data-slot="day-one" data-kind="product" data-alt="The task board on day one: no tasks yet">
+            <img src="assets/first-run-companies-1-tasks-desktop-part.png" width="2624" height="272" alt="" loading="lazy">
+          </figure>
+          <figcaption>The company exists; the board is empty.</figcaption>
+        </div>
+        <div class="switch__panel" role="tabpanel" id="day-thirty" aria-labelledby="tab-thirty" hidden>
+          <figure class="slot-thirty" data-slot="day-thirty" data-kind="product" data-alt="The task board at work: five tasks under one goal, each with a status and an owner">
+            <img src="assets/nereus-companies-1-tasks-desktop-part.png" width="2624" height="598" alt="" loading="lazy">
+          </figure>
+          <figcaption>Five tasks under one goal, each with an owner and a status.</figcaption>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="req">
+    <div class="container">
+      <h2>What it needs.</h2>
+      <table>
+        <thead><tr><th scope="col">Need</th><th scope="col">What it is</th></tr></thead>
+        <tbody>
+          <tr><td>Go 1.27 or newer</td><td>Builds the single binary</td></tr>
+          <tr><td>SQLite</td><td>One file under --data-dir holds all state</td></tr>
+          <tr><td>Provider key</td><td>gemini, openai or anthropic, named per agent</td></tr>
+          <tr><td>External services</td><td>None to install or operate</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="close" id="quickstart">
+    <div class="container">
+      <h2>Start with an empty database.</h2>
+      <div class="cmd" role="group" aria-label="Quickstart commands">
+        <p class="cmd__line"><span class="cmd__prompt" aria-hidden="true">$</span><code>go build -o nereus ./cmd/nereus</code></p>
+        <p class="cmd__line"><span class="cmd__prompt" aria-hidden="true">$</span><code>./nereus serve --addr 127.0.0.1:8080 --data-dir ./data</code></p>
+        <div class="cmd__row">
+          <button class="btn btn--primary" type="button" data-copy>Copy commands</button>
+          <p class="cmd__help" aria-live="polite"></p>
+        </div>
+      </div>
+      <figure class="close__figure" data-slot="first-run" data-kind="product" data-alt="The console on first run: no companies yet, one path forward">
+        <img src="assets/first-run-home-desktop-part.png" width="2624" height="416" alt="" loading="lazy">
+      </figure>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <span class="wordmark">Nereus</span>
+    <p>Named for Nereus, the true old man of the sea of Greek myth, and for the autonomous deep-sea robot that carries his name.</p>
+    <p>Apache License 2.0 with the Commons Clause: the source is open and every feature is free; the software itself may not be sold. <a href="https://github.com/codentient/nereus">GitHub</a>, <a href="https://github.com/codentient/nereus/blob/main/README.md">the quickstart</a> and <a href="https://github.com/codentient/nereus/blob/main/LICENSE">the license</a>.</p>
+  </div>
+</footer>
+
+<script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
+<script>
+const sw = document.querySelector('[data-switch]');
+const tabs = Array.from(sw.querySelectorAll('[role="tab"]'));
+const select = (t) => {
+  for (const x of tabs) {
+    const on = x === t;
+    x.setAttribute('aria-selected', String(on));
+    x.tabIndex = on ? 0 : -1;
+    document.getElementById(x.getAttribute('aria-controls')).hidden = !on;
+  }
+};
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => select(t));
+  t.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const n = tabs[(i + d + tabs.length) % tabs.length];
+    n.focus();
+    select(n);
+  });
+});
+document.querySelectorAll('[data-copy]').forEach((btn) => {
+  const block = btn.closest('.cmd');
+  const help = block.querySelector('.cmd__help');
+  btn.addEventListener('click', async () => {
+    const text = Array.from(block.querySelectorAll('code'), (c) => c.textContent.trim()).join('\n');
+    try {
+      await navigator.clipboard.writeText(text);
+      help.textContent = 'Copied.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(block);
+      const sel = getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+      help.textContent = 'Selected; press Ctrl+C.';
+    }
+    setTimeout(() => { help.textContent = ''; }, 2000);
+  });
+});
+</script>
+</body>
+</html>
