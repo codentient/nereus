@@ -1,0 +1,41 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="audit-title">
+  <h1 id="audit-title">Audit trail</h1>
+  <form class="form audit__filters" method="get" action="/companies/{{.Company.ID}}/audit">
+    <label class="audit__filter">Event
+      <select name="event_type">
+        <option value="">any</option>
+        {{range .EventTypes}}
+        <option value="{{.}}"{{if eq . $.TypeFilter}} selected{{end}}>{{.}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label class="audit__filter">Actor
+      <select name="actor">
+        <option value="">any</option>
+        <option value="operator"{{if eq .ActorFilter "operator"}} selected{{end}}>operator</option>
+        <option value="agent"{{if eq .ActorFilter "agent"}} selected{{end}}>agent</option>
+      </select>
+    </label>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+  <table class="table">
+    <thead>
+      <tr><th>When</th><th>Actor</th><th>Event</th><th>Details</th></tr>
+    </thead>
+    <tbody>
+      {{range .Entries}}
+      <tr>
+        <td>{{.CreatedAt}}</td>
+        <td>{{.ActorLabel}}</td>
+        <td><span class="pill">{{.EventType}}</span></td>
+        <td class="audit__payload">{{.Payload}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4">No audit events match the filters.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+  <p class="company__nav"><a class="btn btn--ghost" href="/companies/{{.Company.ID}}">Back to company</a></p>
+</section>
+{{end}}

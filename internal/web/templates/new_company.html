@@ -1,0 +1,23 @@
+{{define "content"}}
+<section class="panel panel--narrow" aria-labelledby="new-company-title">
+  <h1 id="new-company-title">Create a company</h1>
+  <p class="empty__body">A company runs with a goal: one sentence stating why it exists.</p>
+  {{if .Error}}
+  <p class="form-error" role="alert">{{.Error}}</p>
+  {{end}}
+  <form class="form" method="post" action="/companies">
+    <label class="form__field">
+      <span>Name</span>
+      <input type="text" name="name" value="{{.Name}}" autocomplete="off" required>
+    </label>
+    <label class="form__field">
+      <span>Goal</span>
+      <textarea name="goal" rows="3" required>{{.Goal}}</textarea>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Create company</button>
+      <a class="btn btn--ghost" href="/">Cancel</a>
+    </p>
+  </form>
+</section>
+{{end}}

@@ -1,0 +1,72 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="company-title">
+  <h1 id="company-title">{{.Company.Name}}</h1>
+  <p class="company__goal">{{.Company.Goal}}</p>
+  <p class="company__nav">
+    <a class="btn btn--ghost" href="/companies/{{.Company.ID}}/org">Org chart</a>
+    <a class="btn btn--ghost" href="/companies/{{.Company.ID}}/tasks">Task board</a>
+    <a class="btn btn--ghost" href="/companies/{{.Company.ID}}/tasks/attention">Needs attention</a>
+    <a class="btn btn--ghost" href="/companies/{{.Company.ID}}/governance">Governance</a>
+    <a class="btn btn--ghost" href="/companies/{{.Company.ID}}/audit">Audit</a>
+  </p>
+
+  <dl class="ledger__totals" aria-label="Budget totals">
+    <div class="ledger__total">
+      <dt>Revenue</dt>
+      <dd>{{money .Balance.RevenueCents}}</dd>
+    </div>
+    <div class="ledger__total">
+      <dt>Expenses</dt>
+      <dd>{{money .Balance.ExpenseCents}}</dd>
+    </div>
+    <div class="ledger__total ledger__total--balance">
+      <dt>Balance</dt>
+      <dd>{{money .Balance.BalanceCents}}</dd>
+    </div>
+  </dl>
+
+  <h2 class="ledger__heading">Ledger</h2>
+  <table class="table">
+    <thead>
+      <tr><th>When</th><th>Kind</th><th>Description</th><th class="num">Amount</th></tr>
+    </thead>
+    <tbody>
+      {{range .Entries}}
+      <tr>
+        <td>{{.CreatedAt}}</td>
+        <td>{{if eq (printf "%s" .Kind) "revenue"}}<span class="ledger__revenue">revenue</span>{{else}}expense{{end}}</td>
+        <td>{{.Description}}</td>
+        <td class="num">{{money .AmountCents}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="ledger__empty">No ledger entries yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+
+  <h2 class="ledger__heading">Record an entry</h2>
+  {{if .EntryError}}
+  <p class="form-error" role="alert">{{.EntryError}}</p>
+  {{end}}
+  <form class="form" method="post" action="/companies/{{.Company.ID}}/ledger">
+    <label class="form__field">
+      <span>Kind</span>
+      <select name="kind">
+        <option value="expense">expense</option>
+        <option value="revenue">revenue</option>
+      </select>
+    </label>
+    <label class="form__field">
+      <span>Amount</span>
+      <input type="text" name="amount" inputmode="decimal" placeholder="12.50" autocomplete="off" required>
+    </label>
+    <label class="form__field">
+      <span>Description</span>
+      <input type="text" name="description" autocomplete="off" required>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Record entry</button>
+    </p>
+  </form>
+</section>
+{{end}}

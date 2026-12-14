@@ -1,0 +1,22 @@
+{{define "content"}}
+{{if .Companies}}
+<section class="panel" aria-labelledby="companies-title">
+  <h1 id="companies-title">Companies</h1>
+  <ul class="company-list">
+    {{range .Companies}}
+    <li class="company-list__item">
+      <a class="company-list__link" href="/companies/{{.ID}}">{{.Name}}</a>
+      <p class="company-list__goal">{{.Goal}}</p>
+    </li>
+    {{end}}
+  </ul>
+</section>
+<p class="empty__action"><a class="btn btn--ghost" href="/companies/new">Create a company</a></p>
+{{else}}
+<section class="panel" aria-labelledby="board-title">
+  <h1 id="board-title">No companies yet</h1>
+  <p class="empty__body">Nereus runs companies of AI agents: an org chart, a task tree, budgets, approvals and an audit trail. Create the first company to start hiring.</p>
+  <p class="empty__action"><a class="btn" href="/companies/new">Create a company</a></p>
+</section>
+{{end}}
+{{end}}

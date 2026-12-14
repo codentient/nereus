@@ -1,5 +1,8 @@
 /bin/
 /dist/
+/data/
+/livesmoke
+/.hallmark/
 *.test
 coverage*
 .env

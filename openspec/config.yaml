@@ -23,8 +23,20 @@ context: |
 
   Code standards (apply to every artifact that produces or touches code):
   - Language: Go, latest stable (>= 1.27). Run `go version` to confirm the toolchain; do not downgrade.
+    Write with the latest language version's idioms: prefer current stdlib and language features
+    (range-over-func, generics where they clarify, errors.Join, slices/maps, slog) over legacy patterns.
   - Idiomatic Go: stdlib-first, small interfaces, obvious code over cleverness; gofmt/goimports-clean;
     no unjustified dependencies; no reflection, magic, or codegen without a clear reason.
+  - Architecture: strict ports and adapters with a clean domain model. The domain (entities,
+    invariants, service rules) is pure Go — no I/O, no framework, no adapter imports. Adapters
+    (SQLite store, web handlers, ADK runner, executor) implement ports — interfaces the domain
+    defines. Dependencies point inward only; the domain never imports an adapter.
+  - External systems: every boundary crossing (model providers, SQLite, HTTP) follows integration
+    best practices — context propagation with explicit timeouts, bounded retries with backoff,
+    idempotency where a retry could repeat a side effect, readable degradation on failure, and
+    no credentials in logs, errors, or stored state.
+  - Lint and format always: gofmt, goimports, and golangci-lint (repo .golangci.yml) clean before
+    a change counts as complete; run them, never assume them.
   - Error management: wrap errors with context (`fmt.Errorf("...: %w", err)`); branch on
     typed errors where callers must act; bounded retries with backoff for transient failures
     (never an unbounded loop, never swallowed errors); every failure path produces a
@@ -36,8 +48,9 @@ context: |
   - Clean code: single responsibility; small functions; no god objects, no duplication,
     no dead code, no feature flags, meaningful names everywhere.
   - Testing: `github.com/stretchr/testify` (`require` for fatal assertions, `assert` for non-fatal);
-    table-driven tests; coverage beyond 90% lines AND branches, enforced per change; every code
-    task states its coverage target and verifies it.
+    table-driven tests; ALWAYS keep line and branch coverage above 90%, measured with
+    `go test -coverprofile` and reported per phase; every code task states its coverage target
+    and verifies it. A task below 90% is not done.
   - UI: server-rendered fragments only; every UI task is verified in a real browser, not just
     compiled. The design follows the Hallmark floor: tokens declared at :root, no literal
     colors or font-family outside the token block, sloplint-clean.
@@ -61,7 +74,12 @@ rules:
 operations:
   apply:
     guidance:
-      - Verify with go build, golangci-lint run, and go test ./...; report which actually ran
+      - Verify with go build, golangci-lint run, and go test ./...; report which actually ran,
+        plus per-package line/branch coverage from -coverprofile (>= 90% or the task is blocked)
+      - After each tasks.md phase, run a red-team review (read-only security-reviewer agent)
+        over the phase's code; fix or explicitly accept findings before the next phase starts
+      - Keep the main context lean between tasks — todo for state, artifacts for large output,
+        subagents for isolated heavy work, and a context shake or rollover at each task boundary
   archive:
     guidance:
       - Check merged specs still state the v0 perimeter and the two seams (ADK runner, executor)

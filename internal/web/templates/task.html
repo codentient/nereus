@@ -1,0 +1,131 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="task-title">
+  <h1 id="task-title">{{.Task.Title}}</h1>
+  {{if .Task.Description}}
+  <p class="company__goal">{{.Task.Description}}</p>
+  {{end}}
+  <p class="task__meta">
+    <span class="pill pill--{{.Task.Status}}">{{.Task.Status}}</span>
+    <span class="org__role">{{assignee .Task.AssigneeAgent .Task.Operator $.Members}}</span>
+    {{if .Task.NeedsAttention}}<span class="task__flag">needs attention</span>{{end}}
+  </p>
+  {{if .Why}}
+  <p class="task__why">
+    Why:
+    {{range .Why}}<a href="/companies/{{$.Company.ID}}/tasks/{{.ID}}">{{.Title}}</a> →
+    {{end}}this task
+  </p>
+  {{end}}
+  {{if .TaskError}}
+  <p class="form-error" role="alert">{{.TaskError}}</p>
+  {{end}}
+  {{if .NeedsChoice}}
+  <form class="form task__choice" method="post" action="/companies/{{.Company.ID}}/tasks/{{.Task.ID}}/status">
+    <p role="alert">Cancelling this task leaves active subtasks. What happens to them?</p>
+    <ul class="task__choice-list">
+      {{range .NeedsChoice}}
+      <li>
+        <a href="/companies/{{$.Company.ID}}/tasks/{{.ID}}">{{.Title}}</a>
+        <span class="pill pill--{{.Status}}">{{.Status}}</span>
+      </li>
+      {{end}}
+    </ul>
+    <input type="hidden" name="status" value="cancelled">
+    {{range .NeedsChoice}}
+    <input type="hidden" name="subtask_ids" value="{{.ID}}">
+    {{end}}
+    <p class="form__actions">
+      <button class="btn btn--danger" type="submit" name="subtask_choice" value="cancel">Cancel the subtasks too</button>
+      <button class="btn btn--ghost" type="submit" name="subtask_choice" value="keep">Keep the subtasks</button>
+    </p>
+  </form>
+  {{end}}
+</section>
+
+<section class="panel" aria-labelledby="subtasks-title">
+  <h2 id="subtasks-title">Subtasks</h2>
+  <table class="table">
+    <thead>
+      <tr><th>Title</th><th>Status</th><th>Assignee</th></tr>
+    </thead>
+    <tbody>
+      {{range .Subtasks}}
+      <tr>
+        <td><a href="/companies/{{$.Company.ID}}/tasks/{{.ID}}">{{.Title}}</a></td>
+        <td><span class="pill pill--{{.Status}}">{{.Status}}</span></td>
+        <td>{{assignee .AssigneeAgent .Operator $.Members}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="3" class="ledger__empty">No subtasks yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel" aria-labelledby="move-title">
+  <h2 id="move-title">Move</h2>
+  <form class="form" method="post" action="/companies/{{.Company.ID}}/tasks/{{.Task.ID}}/status">
+    <label class="form__field">
+      <span>Status</span>
+      <select name="status">
+        <option value="todo">todo</option>
+        <option value="in_progress">in progress</option>
+        <option value="blocked">blocked</option>
+        <option value="in_review">in review</option>
+        <option value="done">done</option>
+        <option value="cancelled">cancelled</option>
+      </select>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Set status</button>
+    </p>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="assign-title">
+  <h2 id="assign-title">Assign</h2>
+  <form class="form" method="post" action="/companies/{{.Company.ID}}/tasks/{{.Task.ID}}/assign">
+    <label class="form__field">
+      <span>Assignee</span>
+      <select name="assignee">
+        <option value=""{{if and (not .Task.AssigneeAgent) (not .Task.Operator)}} selected{{end}}>— unassigned —</option>
+        <option value="operator"{{if .Task.Operator}} selected{{end}}>Operator</option>
+        {{range .Members}}
+        <option value="{{.ID}}"{{if assigneeSelected $.Task.AssigneeAgent .ID}} selected{{end}}>{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Assign</button>
+    </p>
+  </form>
+</section>
+
+<section class="panel" aria-labelledby="thread-title">
+  <h2 id="thread-title">Thread</h2>
+  <ul class="task__thread">
+    {{range .Comments}}
+    <li class="task__comment">
+      <p class="task__comment-head">
+        {{if eq (printf "%s" .AuthorKind) "operator"}}Operator{{else}}{{assignee .AuthorAgent false $.Members}}{{end}}
+        <time>{{.CreatedAt}}</time>
+      </p>
+      <p>{{.Body}}</p>
+    </li>
+    {{else}}
+    <li class="ledger__empty">No comments yet.</li>
+    {{end}}
+  </ul>
+  <form class="form" method="post" action="/companies/{{.Company.ID}}/tasks/{{.Task.ID}}/comments">
+    <label class="form__field">
+      <span>Comment</span>
+      <textarea name="body" rows="2" required></textarea>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Comment</button>
+    </p>
+  </form>
+</section>
+
+<p class="company__nav"><a class="btn btn--ghost" href="/companies/{{.Company.ID}}/tasks">Back to board</a></p>
+{{end}}

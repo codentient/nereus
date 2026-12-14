@@ -12,9 +12,48 @@ autonomous deep-sea robot that carries his name.
 
 ## Status
 
-Pre-alpha. The product is defined and planned in [`openspec/`](openspec/);
-see [`openspec/changes/`](openspec/changes/) for the current plan. Nothing is
-implemented yet.
+Pre-alpha. Everything in the [`openspec/`](openspec/) plan is implemented:
+companies, org charts, task hierarchies, budgets, approvals, and a full audit
+trail, with agents running on [Google ADK](https://google.github.io/adk-go/)
+behind an HTML-over-HTMX control plane. See
+[`openspec/changes/`](openspec/changes/) for the plan and its task list.
+
+## Quickstart
+
+Requires Go 1.27 or newer. From a checkout:
+
+```sh
+go build -o nereus ./cmd/nereus
+./nereus serve --addr 127.0.0.1:8080 --data-dir ./data
+```
+
+Open <http://127.0.0.1:8080>, create a company, and hire agents on its org
+chart. Each agent names the provider and model its runs use. All state lives
+in one SQLite file under the data directory.
+
+### API keys
+
+A run needs its provider's API key in the environment: `GOOGLE_API_KEY`
+(or `GEMINI_API_KEY`) for Gemini, `OPENAI_API_KEY` for OpenAI,
+`ANTHROPIC_API_KEY` for Anthropic. Export them in the shell, or let nereus
+load a dotenv file at startup — `.env` in the directory you run the server
+from, or any path via `--env-file <path>`:
+
+```sh
+printf 'GOOGLE_API_KEY=your-key\n' > .env
+./nereus serve --addr 127.0.0.1:8080 --data-dir ./data
+```
+
+Variables already exported in the shell always win; the file only fills
+unset ones. The file is read once at startup: edit it and restart to apply
+changes. `.env` is gitignored — keep it that way.
+
+Supported syntax: `KEY=VALUE` lines (whitespace around `=` is allowed), `#`
+comments, an optional `export` prefix, and single-quoted (literal) or
+double-quoted values with `\n`, `\t`, `\"`, and `\\` escapes. A bare value
+ends at the first `#`, so quote values containing one. `$` is an ordinary
+character — there is no variable expansion. Anything else fails startup at
+the offending line number, and values are never echoed into errors or logs.
 
 ## Stack
 

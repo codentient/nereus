@@ -1,0 +1,25 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="attention-title">
+  <h1 id="attention-title">Needs attention</h1>
+  <p class="company__goal">Flagged and unassigned work in {{.Company.Name}}.</p>
+  <table class="table">
+    <thead>
+      <tr><th>Title</th><th>Status</th><th>Assignee</th><th>Needs</th></tr>
+    </thead>
+    <tbody>
+      {{range .Tasks}}
+      <tr>
+        <td><a href="/companies/{{$.Company.ID}}/tasks/{{.ID}}">{{.Title}}</a></td>
+        <td><span class="pill pill--{{.Status}}">{{.Status}}</span></td>
+        <td>{{assignee .AssigneeAgent .Operator $.Members}}</td>
+        <td>{{if .NeedsAttention}}flagged{{else}}unassigned{{end}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="ledger__empty">Nothing waits here. The board is covered.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<p class="company__nav"><a class="btn btn--ghost" href="/companies/{{.Company.ID}}/tasks">Back to board</a></p>
+{{end}}

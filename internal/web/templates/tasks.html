@@ -1,0 +1,66 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="tasks-title">
+  <h1 id="tasks-title">Task board</h1>
+  {{if .Board}}
+  <ul class="org__tree">
+    {{range .Board}}{{template "taskNode" .}}{{end}}
+  </ul>
+  {{else}}
+  <p class="ledger__empty">No tasks yet. Create the first one below; it hangs under the company goal.</p>
+  {{end}}
+</section>
+
+<section class="panel" aria-labelledby="create-task-title">
+  <h2 id="create-task-title">Create a task</h2>
+  {{if .CreateError}}
+  <p class="form-error" role="alert">{{.CreateError}}</p>
+  {{end}}
+  <form class="form" method="post" action="/companies/{{.Company.ID}}/tasks">
+    <label class="form__field">
+      <span>Title</span>
+      <input type="text" name="title" autocomplete="off" required>
+    </label>
+    <label class="form__field">
+      <span>Description</span>
+      <textarea name="description" rows="2"></textarea>
+    </label>
+    <label class="form__field">
+      <span>Parent</span>
+      <select name="parent_id">
+        <option value="">— under the company goal —</option>
+        {{range .Parents}}
+        <option value="{{.ID}}">{{.Title}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label class="form__field">
+      <span>Assignee</span>
+      <select name="assignee">
+        <option value="">— unassigned —</option>
+        <option value="operator">Operator</option>
+        {{range .Members}}
+        <option value="{{.ID}}">{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Create task</button>
+    </p>
+  </form>
+</section>
+{{end}}
+
+{{define "taskNode"}}
+<li class="org__node">
+  <div class="org__head">
+    <a class="task__title" href="/companies/{{.CompanyID}}/tasks/{{.ID}}">{{.Title}}</a>
+    <span class="pill pill--{{.Status}}">{{.Status}}</span>
+    <span class="org__role">{{.AssigneeLabel}}</span>
+  </div>
+  {{if .Children}}
+  <ul class="org__tree">
+    {{range .Children}}{{template "taskNode" .}}{{end}}
+  </ul>
+  {{end}}
+</li>
+{{end}}

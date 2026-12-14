@@ -1,0 +1,19 @@
+{{define "modelField"}}
+<label class="form__field">
+  <span>Model</span>
+  {{if .Models}}
+  <select name="model" required>
+    {{range .Models}}
+    <option value="{{.}}"{{if eq . $.Current}} selected{{end}}>{{.}}</option>
+    {{end}}
+  </select>
+  {{else if $.Current}}
+  <input type="text" name="model" value="{{$.Current}}" autocomplete="off" required>
+  {{else}}
+  <input type="text" name="model" value="" autocomplete="off" required disabled>
+  {{end}}
+  {{if .Note}}
+  <span class="form__hint">{{.Note}}</span>
+  {{end}}
+</label>
+{{end}}

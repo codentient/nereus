@@ -1,0 +1,44 @@
+{{define "page"}}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}} · Nereus</title>
+<link rel="stylesheet" href="/static/css/app.css">
+<script src="/static/vendor/htmx.min.js" defer></script>
+<script src="/static/vendor/sse.js" defer></script>
+</head>
+{{/* The SSE source rides on body only when the page has a company view;
+     main is the swap target: every announced change replaces its content
+     with the freshly rendered fragment of the current view (design D5). */}}
+<body{{if .LiveSrc}} hx-ext="sse" sse-connect="{{.LiveSrc}}"{{end}}>
+<header class="topbar">
+  <div class="container topbar__inner">
+    <a class="wordmark" href="/">Nereus</a>
+    <nav class="nav" aria-label="Primary">
+      <a href="/" aria-current="page">Board</a>
+    </nav>
+    {{template "switcher" .}}
+  </div>
+</header>
+<main class="container"{{if .LiveSrc}} sse-swap="company,org,task,run,approval,ledger,audit" hx-swap="innerHTML"{{end}}>
+{{template "content" .}}
+</main>
+</body>
+</html>
+{{end}}
+
+{{define "switcher"}}
+<div class="switcher">
+  <span class="switcher__label" id="company-switcher-label">Company</span>
+  {{if .Companies}}
+  <ul class="switcher__list" aria-labelledby="company-switcher-label">
+    {{range .Companies}}
+    <li><a href="/companies/{{.ID}}"{{if eq .ID $.ActiveCompanyID}} aria-current="true"{{end}}>{{.Name}}</a></li>
+    {{end}}
+  </ul>
+  {{else}}
+  <span class="switcher__empty">No companies yet</span>
+  {{end}}
+</div>
+{{end}}

@@ -1,0 +1,123 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="gov-title">
+  <h1 id="gov-title">Governance</h1>
+  <p class="company__goal">Approvals and budgets for {{.Company.Name}}.</p>
+
+  {{if .DecideError}}
+  <p class="form-error" role="alert">{{.DecideError}}</p>
+  {{end}}
+  {{if .CapError}}
+  <p class="form-error" role="alert">{{.CapError}}</p>
+  {{end}}
+
+  <h2 class="ledger__heading">Waiting on you</h2>
+  {{range .Pending}}
+  <div class="task__comment">
+    <p class="task__comment-head">
+      <span>Approval · {{.AgentName}}{{if .TaskID}} · <a href="/companies/{{$.Company.ID}}/tasks/{{.TaskID}}">{{.TaskTitle}}</a>{{end}}</span>
+    </p>
+    <p><strong>{{.Question}}</strong></p>
+    {{if .ProposedAction}}
+    <p class="task__why">{{.ProposedAction}}</p>
+    {{end}}
+    <form class="form" method="post" action="/companies/{{$.Company.ID}}/approvals/{{.ID}}/decide">
+      <label class="form__field">
+        <span>Comment (optional)</span>
+        <input type="text" name="comment" autocomplete="off">
+      </label>
+      <p class="form__actions">
+        <button class="btn" type="submit" name="decision" value="approve">Approve</button>
+        <button class="btn btn--danger" type="submit" name="decision" value="deny">Deny</button>
+      </p>
+    </form>
+  </div>
+  {{else}}
+  <p class="ledger__empty">Nothing is waiting on you.</p>
+  {{end}}
+
+  <h2 class="ledger__heading">Agent budgets</h2>
+  {{range .Agents}}
+  <div class="task__comment">
+    <p>
+      <span class="task__title">{{.Name}}</span>
+      · cap {{capLabel .CapCents}} · spent {{money .SpentCents}}
+      {{if .CapCents}}{{if .Exhausted}} <span class="pill pill--blocked">exhausted</span>{{else}} <span class="pill pill--done">within cap</span>{{end}}{{else}} <span class="pill">no cap</span>{{end}}
+    </p>
+    <form class="form" method="post" action="/companies/{{$.Company.ID}}/org/agents/{{.ID}}/budget">
+      <label class="form__field">
+        <span>Budget cap (empty for no cap)</span>
+        <input type="text" name="cap" inputmode="decimal" placeholder="12.50" autocomplete="off" value="{{capInput .CapCents}}">
+      </label>
+      <p class="form__actions">
+        <button class="btn" type="submit">Set cap</button>
+      </p>
+    </form>
+  </div>
+  {{else}}
+  <p class="ledger__empty">No active agents yet.</p>
+  {{end}}
+
+  <h2 class="ledger__heading">Task budgets</h2>
+  {{range .Tasks}}
+  <div class="task__comment">
+    <p>
+      <a class="task__title" href="/companies/{{$.Company.ID}}/tasks/{{.ID}}">{{.Title}}</a>
+      · cap {{capLabel .CapCents}} · spent {{money .SpentCents}}
+      {{if .CapCents}}{{if .Exhausted}} <span class="pill pill--blocked">exhausted</span>{{else}} <span class="pill pill--done">within cap</span>{{end}}{{else}} <span class="pill">no cap</span>{{end}}
+    </p>
+    <form class="form" method="post" action="/companies/{{$.Company.ID}}/tasks/{{.ID}}/budget">
+      <label class="form__field">
+        <span>Budget cap (empty for no cap)</span>
+        <input type="text" name="cap" inputmode="decimal" placeholder="12.50" autocomplete="off" value="{{capInput .CapCents}}">
+      </label>
+      <p class="form__actions">
+        <button class="btn" type="submit">Set cap</button>
+      </p>
+    </form>
+  </div>
+  {{else}}
+  <p class="ledger__empty">No tasks yet.</p>
+  {{end}}
+
+  <h2 class="ledger__heading">Recently skipped</h2>
+  <table class="table">
+    <thead>
+      <tr><th>When</th><th>Agent</th><th>Task</th><th class="num">Cost</th></tr>
+    </thead>
+    <tbody>
+      {{range .Skipped}}
+      <tr>
+        <td>{{.EndedAt}}</td>
+        <td>{{.AgentName}}</td>
+        <td>{{if .TaskTitle}}{{.TaskTitle}}{{else}}—{{end}}</td>
+        <td class="num">{{money .CostCents}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="4" class="ledger__empty">No wakes were skipped for budget.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+
+  <h2 class="ledger__heading">Recent decisions</h2>
+  <table class="table">
+    <thead>
+      <tr><th>When</th><th>Question</th><th>Agent</th><th>Decision</th><th>Comment</th></tr>
+    </thead>
+    <tbody>
+      {{range .Decided}}
+      <tr>
+        <td>{{.DecidedAt}}</td>
+        <td>{{.Question}}</td>
+        <td>{{.AgentName}}</td>
+        <td><span class="pill pill--{{if eq .Status "approved"}}done{{else}}blocked{{end}}">{{.Status}}</span></td>
+        <td>{{.Comment}}</td>
+      </tr>
+      {{else}}
+      <tr><td colspan="5" class="ledger__empty">No decisions recorded yet.</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<p class="company__nav"><a class="btn btn--ghost" href="/companies/{{.Company.ID}}">Back to {{.Company.Name}}</a></p>
+{{end}}

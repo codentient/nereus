@@ -1,0 +1,24 @@
+# Tasks
+
+## 1. Runner seam: provider metadata and model catalog
+
+- [x] 1.1 Add `runner.KnownProviders()` and `ProviderInfo` (name, configured flag): the three supported providers in display order, configured resolved at call time from the env vars each SDK accepts (`GOOGLE_API_KEY`/`GEMINI_API_KEY`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`) — verify: table-driven tests with `t.Setenv` cover set, unset, and multi-key providers; `go test ./internal/runner/ -coverprofile` reports >=90% line/branch coverage for the new code
+- [x] 1.2 Implement the SDK-backed `Models` fetcher for gemini, openai, and anthropic (environment-resolved clients like `providerModel`, model-list APIs, paginated responses drained with a cap, explicit 5s timeout, one bounded retry with backoff on transient failures only, no retry on 401/403, one slog line per failure without credentials) — verify: tests drive each provider against an httptest server (custom base URL) or injected fetch seam covering success, multi-page, timeout, transient retry, and auth-no-retry; `go mod tidy` leaves the three SDKs as direct dependencies; `go build ./...` clean
+- [x] 1.3 Add the `ModelCatalog` interface and its caching adapter: in-memory per-provider TTL cache (five minutes) with single-flight so concurrent misses share one fetch, unknown provider returns a readable error — verify: tests cover cache hit, expiry, single-flight sharing under concurrent calls, and unknown provider; `go test ./internal/runner/ -coverprofile` keeps the package >=90% line/branch coverage
+
+## 2. Web: provider and model selection on the org forms
+
+- [x] 2.1 Replace the free-text provider field on the hire and config-edit forms with a select of `runner.KnownProviders()` (each option labeled with its credential state), add the server-rendered note naming providers that lack a key, keep the baseline model field a text input with per-provider example model names as hints, wrap each model field in a uniquely id'd element (`hire-model`, `model-field-<agentID>`), and add the htmx attributes (hire: `hx-get` + `hx-trigger="change"`; config-edit: plus `hx-trigger="load"` and the agent's current model so the fragment can keep it selected) — verify: in a real browser the org chart shows the provider select with marks and the unconfigured-provider note, and with scripting disabled the hire form still submits successfully; sloplint reports zero failures
+- [x] 2.2 Add `GET /companies/{id}/org/model-field`: renders the model-field fragment from the catalog — a select of the provider's models (merging the `current` model when its list omits it) on success, otherwise a text input with example names and a readable note (fetch failed, key missing, key rejected, unknown provider); always 200 with a usable field; register the route in `Mount` — verify: handler tests with a fake catalog cover success, current-model merge, fetch failure, missing key, and unknown provider; `go test ./internal/web/ -coverprofile` keeps the package >=90% line/branch coverage
+- [x] 2.3 Reject unsupported providers at submit time in `hireAgent` and `editAgentConfig`: check the submitted provider against `runner.KnownProviders()` before calling the org service and answer through the existing `afterOrgMutation` validation path — verify: tests post an unsupported provider to both forms and assert a 422 with a readable error, the form re-rendered with submitted values, and no agent created or changed; coverage stays >=90% in `internal/web`
+
+## 3. Wiring and integration
+
+- [x] 3.1 Construct the catalog in `main.go` and pass it to `web.New` (one new interface parameter; web tests use a fake) — verify: `go build ./...` clean and `go test ./...` passes
+- [x] 3.2 Browser end-to-end run of the selection flow: with scripting enabled, a config-edit form shows the agent's provider's models on page load, changing the provider on the hire form swaps in that provider's model select (or the degraded note when its key is missing), and a posted unsupported provider is rejected on the form; with scripting disabled, hire and config edit complete — verify: recorded browser run over a fresh data directory with one provider key set and one unset, plus sloplint zero failures
+- [x] 3.3 Final gates over the whole change: `gofmt`/`goimports` clean, `golangci-lint run` clean, `go test ./...` with per-package line/branch coverage from `-coverprofile` reported — verify: all three commands run and reported, coverage >=90% everywhere touched
+
+## Workflow follow-up
+
+- Run the per-phase red-team review the apply guidance calls for before archiving.
+- Archive the change after review; verify the merged `web-ui` spec carries the three new requirements.

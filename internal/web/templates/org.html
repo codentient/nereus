@@ -1,0 +1,174 @@
+{{define "content"}}
+<section class="panel" aria-labelledby="org-title">
+  <h1 id="org-title">Org chart</h1>
+  {{if .Tree}}
+  <ul class="org__tree">
+    {{range .Tree}}{{template "orgNode" .}}{{end}}
+  </ul>
+  {{else}}
+  <p class="ledger__empty">No agents yet. Hire the first one below; it starts the tree.</p>
+  {{end}}
+</section>
+
+<section class="panel" aria-labelledby="members-title">
+  <h2 id="members-title">Members</h2>
+  <table class="table">
+    <thead>
+      <tr><th>Name</th><th>Role</th><th>Manager</th><th>Model</th></tr>
+    </thead>
+    <tbody>
+      {{range .Members}}
+      <tr>
+        <td>{{.Name}}</td>
+        <td>{{.RoleTitle}}</td>
+        <td>{{managerName .ManagerID $.Members}}</td>
+        <td>{{.Provider}} · {{.Model}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section class="panel" aria-labelledby="hire-title">
+  <h2 id="hire-title">Hire an agent</h2>
+  {{if .HireError}}
+  <p class="form-error" role="alert">{{.HireError}}</p>
+  {{end}}
+  <form class="form" method="post" action="/companies/{{.Company.ID}}/org/hire">
+    <label class="form__field">
+      <span>Name</span>
+      <input type="text" name="name" autocomplete="off" required>
+    </label>
+    <label class="form__field">
+      <span>Role title</span>
+      <input type="text" name="role_title" autocomplete="off" required>
+    </label>
+    <label class="form__field">
+      <span>Capabilities</span>
+      <textarea name="capabilities" rows="2" required></textarea>
+    </label>
+    <label class="form__field">
+      <span>Manager</span>
+      <select name="manager_id">
+        <option value="">— top of tree —</option>
+        {{range .Members}}
+        <option value="{{.ID}}">{{.Name}}</option>
+        {{end}}
+      </select>
+    </label>
+    <label class="form__field">
+      <span>Provider</span>
+      <select name="provider"
+              hx-get="/companies/{{.Company.ID}}/org/model-field"
+              hx-target="#hire-model"
+              hx-trigger="change"
+              hx-swap="innerHTML">
+        {{range .Providers}}
+        <option value="{{.Name}}">{{.Name}}{{if not .Configured}} (no API key){{end}}</option>
+        {{end}}
+      </select>
+      {{if $note := providerKeyNote .Providers}}<span class="form__hint">{{$note}}</span>{{end}}
+    </label>
+    <div id="hire-model">
+      <label class="form__field">
+        <span>Model</span>
+        <input type="text" name="model" autocomplete="off" required>
+        <span class="form__hint">Pick a provider to list its models, or type a name like gemini-2.5-flash or claude-sonnet-4-5.</span>
+      </label>
+    </div>
+    <label class="form__field">
+      <span>Instructions</span>
+      <textarea name="instructions" rows="3" required></textarea>
+    </label>
+    <p class="form__actions">
+      <button class="btn" type="submit">Hire</button>
+    </p>
+  </form>
+</section>
+{{end}}
+
+{{define "orgNode"}}
+<li class="org__node">
+  <div class="org__head">
+    <span class="org__name">{{.Name}}</span>
+    <span class="org__role">{{.RoleTitle}}</span>
+    <span class="org__model">{{.Provider}} · {{.Model}}</span>
+  </div>
+  <p class="org__caps">{{.Capabilities}}</p>
+  <div class="org__actions">
+    <details class="org__details">
+      <summary>Edit config</summary>
+      <div id="currents-{{.ID}}">
+        <input type="hidden" name="current" value="{{.Model}}">
+        <input type="hidden" name="current_provider" value="{{.Provider}}">
+      </div>
+      <form class="form" method="post" action="/companies/{{.CompanyID}}/org/agents/{{.ID}}/config">
+        <label class="form__field">
+          <span>Role title</span>
+          <input type="text" name="role_title" value="{{.RoleTitle}}" required>
+        </label>
+        <label class="form__field">
+          <span>Capabilities</span>
+          <textarea name="capabilities" rows="2" required>{{.Capabilities}}</textarea>
+        </label>
+        <label class="form__field">
+          <span>Provider</span>
+          <select name="provider"
+                  hx-get="/companies/{{.CompanyID}}/org/model-field"
+                  hx-target="#model-field-{{.ID}}"
+                  hx-trigger="load, change"
+                  hx-include="#currents-{{.ID}}"
+                  hx-swap="innerHTML">
+            {{range .Providers}}
+            <option value="{{.Name}}"{{if eq .Name $.Provider}} selected{{end}}>{{.Name}}{{if not .Configured}} (no API key){{end}}</option>
+            {{end}}
+          </select>
+          {{if $note := providerKeyNote .Providers}}<span class="form__hint">{{$note}}</span>{{end}}
+        </label>
+        <div id="model-field-{{.ID}}">
+          <label class="form__field">
+            <span>Model</span>
+            <input type="text" name="model" value="{{.Model}}" required>
+            <span class="form__hint">Pick a provider to list its models, or type a name like gemini-2.5-flash or claude-sonnet-4-5.</span>
+          </label>
+        </div>
+        <label class="form__field">
+          <span>Instructions</span>
+          <textarea name="instructions" rows="3" required>{{.Instructions}}</textarea>
+        </label>
+        <p class="form__actions">
+          <button class="btn" type="submit">Save config</button>
+        </p>
+      </form>
+    </details>
+    <details class="org__details">
+      <summary>Move</summary>
+      <form class="form" method="post" action="/companies/{{.CompanyID}}/org/agents/{{.ID}}/manager">
+        <label class="form__field">
+          <span>Manager</span>
+          <select name="manager_id">
+            <option value="">— top of tree —</option>
+            {{range .Options}}
+            <option value="{{.ID}}">{{.Name}}</option>
+            {{end}}
+          </select>
+        </label>
+        <p class="form__actions">
+          <button class="btn" type="submit">Move</button>
+        </p>
+      </form>
+    </details>
+    <form method="post" action="/companies/{{.CompanyID}}/org/agents/{{.ID}}/wake">
+      <button class="btn" type="submit">Wake now</button>
+    </form>
+    <form method="post" action="/companies/{{.CompanyID}}/org/agents/{{.ID}}/terminate">
+      <button class="btn btn--danger" type="submit">Terminate</button>
+    </form>
+  </div>
+  {{if .Children}}
+  <ul class="org__tree">
+    {{range .Children}}{{template "orgNode" .}}{{end}}
+  </ul>
+  {{end}}
+</li>
+{{end}}
