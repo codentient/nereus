@@ -12,6 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/codentient/nereus/internal/audit"
 	"github.com/codentient/nereus/internal/jobs"
 	"github.com/codentient/nereus/internal/orgchart"
 	"github.com/codentient/nereus/internal/runner"
@@ -123,7 +124,7 @@ func seedAgent(t *testing.T, db *sql.DB, companyID int64) *orgchart.Agent {
 func seedTask(t *testing.T, db *sql.DB, companyID int64, assignee *int64) *tasks.Task {
 	t.Helper()
 	task, err := tasks.NewService(db).Create(t.Context(), companyID, nil,
-		"Research competitors", "Survey the market.", &tasks.Assignee{AgentID: assignee})
+		"Research competitors", "Survey the market.", audit.Operator, nil, &tasks.Assignee{AgentID: assignee})
 	require.NoError(t, err)
 	return task
 }

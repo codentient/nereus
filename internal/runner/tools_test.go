@@ -7,6 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/codentient/nereus/internal/audit"
 	"github.com/codentient/nereus/internal/store"
 	"github.com/codentient/nereus/internal/tasks"
 )
@@ -27,7 +28,7 @@ func seedRunner(t *testing.T) (*sql.DB, *tasks.Service, int64, int64, int64, int
 		RETURNING id`, companyID).Scan(&agentID))
 
 	tasks := tasks.NewService(db)
-	tk, err := tasks.Create(t.Context(), companyID, nil, "Research the market", "a description", nil)
+	tk, err := tasks.Create(t.Context(), companyID, nil, "Research the market", "a description", audit.Operator, nil, nil)
 	require.NoError(t, err)
 
 	// approvals.run_id is a foreign key: the tools' run must exist.

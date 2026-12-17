@@ -782,7 +782,7 @@ func (a *App) createTask(w http.ResponseWriter, r *http.Request) {
 		a.renderTasksPage(w, r, http.StatusUnprocessableEntity, id, err.Error())
 		return
 	}
-	tk, err := a.tks.Create(r.Context(), id, parentID, r.FormValue("title"), r.FormValue("description"), asg)
+	tk, err := a.tks.Create(r.Context(), id, parentID, r.FormValue("title"), r.FormValue("description"), audit.Operator, nil, asg)
 	switch {
 	case err == nil:
 		http.Redirect(w, r, taskPath(id, tk.ID), http.StatusSeeOther)

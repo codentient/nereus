@@ -138,8 +138,10 @@ func NewService(db *sql.DB) *Service {
 // under the company goal), recording task.created in the same
 // transaction. The parent chain is validated first: every ancestor must
 // belong to this company and be a living task, so a broken chain fails
-// with a readable error and nothing is created.
-func (s *Service) Create(ctx context.Context, companyID int64, parentID *int64, title, description string, asg *Assignee) (*Task, error) {
+// with a readable error and nothing is created. kind and agentID say who
+// performed the mutation — the operator, or the agent whose tool call
+// created it — and are recorded with the task.created event.
+func (s *Service) Create(ctx context.Context, companyID int64, parentID *int64, title, description string, kind audit.ActorKind, agentID *int64, asg *Assignee) (*Task, error) {
 	title = strings.TrimSpace(title)
 	if title == "" {
 		return nil, invalid("a task needs a title")
@@ -164,9 +166,10 @@ func (s *Service) Create(ctx context.Context, companyID int64, parentID *int64, 
 			return fmt.Errorf("insert task: %w", err)
 		}
 		return audit.Record(ctx, tx, audit.Event{
-			CompanyID: companyID,
-			ActorKind: audit.Operator,
-			EventType: "task.created",
+			CompanyID:    companyID,
+			ActorKind:    kind,
+			ActorAgentID: agentID,
+			EventType:    "task.created",
 			Payload: payload(map[string]any{
 				"id":          t.ID,
 				"title":       t.Title,

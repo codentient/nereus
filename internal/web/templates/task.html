@@ -68,12 +68,12 @@
     <label class="form__field">
       <span>Status</span>
       <select name="status">
-        <option value="todo">todo</option>
-        <option value="in_progress">in progress</option>
-        <option value="blocked">blocked</option>
-        <option value="in_review">in review</option>
-        <option value="done">done</option>
-        <option value="cancelled">cancelled</option>
+        <option value="todo"{{if eq .Task.Status "todo"}} selected{{end}}>todo</option>
+        <option value="in_progress"{{if eq .Task.Status "in_progress"}} selected{{end}}>in progress</option>
+        <option value="blocked"{{if eq .Task.Status "blocked"}} selected{{end}}>blocked</option>
+        <option value="in_review"{{if eq .Task.Status "in_review"}} selected{{end}}>in review</option>
+        <option value="done"{{if eq .Task.Status "done"}} selected{{end}}>done</option>
+        <option value="cancelled"{{if eq .Task.Status "cancelled"}} selected{{end}}>cancelled</option>
       </select>
     </label>
     <p class="form__actions">

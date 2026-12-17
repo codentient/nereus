@@ -18,6 +18,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/codentient/nereus/internal/audit"
 	"github.com/codentient/nereus/internal/company"
 	"github.com/codentient/nereus/internal/events"
 	"github.com/codentient/nereus/internal/jobs"
@@ -1166,7 +1167,7 @@ func seedAgentSQL(t *testing.T, db *sql.DB, companyID int64, name string) int64 
 // seedTaskSQL creates a top-level task through the domain service.
 func seedTaskSQL(t *testing.T, db *sql.DB, companyID int64, title string) int64 {
 	t.Helper()
-	tk, err := tasks.NewService(db).Create(t.Context(), companyID, nil, title, "a description", nil)
+	tk, err := tasks.NewService(db).Create(t.Context(), companyID, nil, title, "a description", audit.Operator, nil, nil)
 	require.NoError(t, err)
 	return tk.ID
 }
@@ -1498,6 +1499,28 @@ func TestTaskPagePreselectsAssignee(t *testing.T) {
 	after = body(t, get(t, srv, page))
 	assert.Contains(t, after, `<option value="operator" selected>Operator</option>`)
 	assert.NotContains(t, after, fmt.Sprintf(`<option value="%d" selected>`, agentID))
+}
+
+// TestTaskPagePreselectsStatus pins the same contract for the status select:
+// the option marked selected matches the task's status in the database, so
+// submitting the form without touching it cannot silently revert the status.
+func TestTaskPagePreselectsStatus(t *testing.T) {
+	srv, _ := newTestServerWithDB(t)
+	id := createCompany(t, srv, "Acme", "grow")
+
+	resp := postForm(t, srv, fmt.Sprintf("/companies/%d/tasks", id), url.Values{"title": {"Do the thing"}})
+	require.Equal(t, http.StatusSeeOther, resp.StatusCode)
+	taskID, err := strconv.ParseInt(strings.TrimPrefix(resp.Header.Get("Location"), fmt.Sprintf("/companies/%d/tasks/", id)), 10, 64)
+	require.NoError(t, err)
+	page := fmt.Sprintf("/companies/%d/tasks/%d", id, taskID)
+
+	assert.Contains(t, body(t, get(t, srv, page)), `<option value="todo" selected>todo</option>`)
+
+	resp = postForm(t, srv, page+"/status", url.Values{"status": {"in_progress"}})
+	require.Equal(t, http.StatusSeeOther, resp.StatusCode)
+	after := body(t, get(t, srv, page))
+	assert.Contains(t, after, `<option value="in_progress" selected>in progress</option>`)
+	assert.NotContains(t, after, `<option value="todo" selected>`)
 }
 
 // clearProviderKeys unsets every provider key env var, so the credential

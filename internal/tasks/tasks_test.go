@@ -44,7 +44,7 @@ func hireAgent(t *testing.T, svc *Service, companyID int64, name string) int64 {
 
 func newTask(t *testing.T, svc *Service, companyID int64, parentID *int64, title string) *Task {
 	t.Helper()
-	tk, err := svc.Create(t.Context(), companyID, parentID, title, "a description", nil)
+	tk, err := svc.Create(t.Context(), companyID, parentID, title, "a description", audit.Operator, nil, nil)
 	require.NoError(t, err)
 	return tk
 }
@@ -149,7 +149,7 @@ func TestCreateBrokenChainRejected(t *testing.T) {
 	globex := newCompany(t, svc, "Globex")
 	foreign := newTask(t, svc, globex, nil, "Their goal work")
 
-	tk, err := svc.Create(t.Context(), acme, &foreign.ID, "Mine", "d", nil)
+	tk, err := svc.Create(t.Context(), acme, &foreign.ID, "Mine", "d", audit.Operator, nil, nil)
 	var ve *ValidationError
 	require.ErrorAs(t, err, &ve)
 	assert.Nil(t, tk)
@@ -160,16 +160,37 @@ func TestCreateBrokenChainRejected(t *testing.T) {
 	// A missing parent fails the same way, and a cancelled parent refuses
 	// new work.
 	missing := foreign.ID + 1000
-	_, err = svc.Create(t.Context(), acme, &missing, "Mine", "d", nil)
+	_, err = svc.Create(t.Context(), acme, &missing, "Mine", "d", audit.Operator, nil, nil)
 	require.ErrorAs(t, err, &ve)
 	assert.Contains(t, ve.Msg, "does not exist")
 
 	cancelled := newTask(t, svc, acme, nil, "Dead work")
 	require.NoError(t, svc.SetStatus(t.Context(), acme, cancelled.ID, StatusCancelled, nil))
-	_, err = svc.Create(t.Context(), acme, &cancelled.ID, "Mine", "d", nil)
+	_, err = svc.Create(t.Context(), acme, &cancelled.ID, "Mine", "d", audit.Operator, nil, nil)
 	require.ErrorAs(t, err, &ve)
 	assert.Contains(t, ve.Msg, "cancelled")
 	assert.Len(t, tasksOf(t, svc, acme), 1)
+}
+
+// TestCreateRecordsAgentActor pins the audit actor: a task created through
+// an agent's tool call is recorded as an agent action, not the operator's.
+func TestCreateRecordsAgentActor(t *testing.T) {
+	svc := openService(t)
+	cid := newCompany(t, svc, "Acme")
+	agentID := hireAgent(t, svc, cid, "Aria")
+
+	tk, err := svc.Create(t.Context(), cid, nil, "T", "d", audit.Agent, &agentID, nil)
+	require.NoError(t, err)
+	require.NotNil(t, tk)
+
+	var kind string
+	var actorAgent sql.NullInt64
+	err = svc.db.QueryRowContext(t.Context(),
+		`SELECT actor_kind, actor_agent_id FROM audit_events WHERE company_id = ? AND event_type = 'task.created'`, cid).
+		Scan(&kind, &actorAgent)
+	require.NoError(t, err)
+	assert.Equal(t, string(audit.Agent), kind)
+	assert.Equal(t, agentID, actorAgent.Int64)
 }
 
 func TestCreateValidation(t *testing.T) {
@@ -177,24 +198,24 @@ func TestCreateValidation(t *testing.T) {
 	cid := newCompany(t, svc, "Acme")
 	agentID := hireAgent(t, svc, cid, "Aria")
 
-	tk, err := svc.Create(t.Context(), cid, nil, "   ", "d", nil)
+	tk, err := svc.Create(t.Context(), cid, nil, "   ", "d", audit.Operator, nil, nil)
 	var ve *ValidationError
 	require.ErrorAs(t, err, &ve)
 	assert.Nil(t, tk)
 	assert.Contains(t, ve.Msg, "title")
 
 	both := &Assignee{AgentID: &agentID, Operator: true}
-	tk, err = svc.Create(t.Context(), cid, nil, "T", "d", both)
+	tk, err = svc.Create(t.Context(), cid, nil, "T", "d", audit.Operator, nil, both)
 	require.ErrorAs(t, err, &ve)
 	assert.Nil(t, tk)
 	assert.Contains(t, ve.Msg, "at most one assignee")
 
-	tk, err = svc.Create(t.Context(), cid+999, nil, "T", "d", nil)
+	tk, err = svc.Create(t.Context(), cid+999, nil, "T", "d", audit.Operator, nil, nil)
 	assert.ErrorIs(t, err, ErrNotFound)
 	assert.Nil(t, tk)
 
 	// A valid assignee lands on the task.
-	tk, err = svc.Create(t.Context(), cid, nil, "T", "d", &Assignee{AgentID: &agentID})
+	tk, err = svc.Create(t.Context(), cid, nil, "T", "d", audit.Operator, nil, &Assignee{AgentID: &agentID})
 	require.NoError(t, err)
 	require.NotNil(t, tk.AssigneeAgent)
 	assert.Equal(t, agentID, *tk.AssigneeAgent)
@@ -441,7 +462,7 @@ func TestStoreFailuresAreErrors(t *testing.T) {
 	tk := newTask(t, svc, cid, nil, "T")
 	require.NoError(t, svc.db.Close())
 
-	tk2, err := svc.Create(t.Context(), cid, nil, "T", "d", nil)
+	tk2, err := svc.Create(t.Context(), cid, nil, "T", "d", audit.Operator, nil, nil)
 	assert.Error(t, err)
 	assert.Nil(t, tk2)
 
@@ -473,7 +494,7 @@ func TestTransactionRollbackOnAuditFailure(t *testing.T) {
 		 BEGIN SELECT RAISE(ABORT, 'audit blocked'); END`)
 	require.NoError(t, err)
 
-	tk, err := svc.Create(t.Context(), cid, nil, "T", "d", nil)
+	tk, err := svc.Create(t.Context(), cid, nil, "T", "d", audit.Operator, nil, nil)
 	assert.Error(t, err)
 	assert.Nil(t, tk)
 	assert.Empty(t, tasksOf(t, svc, cid))
@@ -545,7 +566,7 @@ func TestWriteFailuresRollBack(t *testing.T) {
 		 CREATE TRIGGER task_ins_block BEFORE INSERT ON tasks
 		 BEGIN SELECT RAISE(ABORT, 'task insert blocked'); END`)
 	require.NoError(t, err)
-	got, err := svc.Create(t.Context(), cid, nil, "T", "d", nil)
+	got, err := svc.Create(t.Context(), cid, nil, "T", "d", audit.Operator, nil, nil)
 	assert.Error(t, err)
 	assert.Nil(t, got)
 }
@@ -573,7 +594,7 @@ func TestConcurrentCreateUnderCancelKeepsChainLiving(t *testing.T) {
 	errs := make([]error, 2)
 	var wg sync.WaitGroup
 	wg.Add(2)
-	go func() { defer wg.Done(); _, errs[0] = svc.Create(t.Context(), cid, &p.ID, "Child", "", nil) }()
+	go func() { defer wg.Done(); _, errs[0] = svc.Create(t.Context(), cid, &p.ID, "Child", "", audit.Operator, nil, nil) }()
 	go func() { defer wg.Done(); errs[1] = svc.SetStatus(t.Context(), cid, p.ID, StatusCancelled, nil) }()
 	wg.Wait()
 	for _, err := range errs {

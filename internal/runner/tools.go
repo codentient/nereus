@@ -109,7 +109,7 @@ func (tc *toolContext) createSubtask(ctx context.Context, args createSubtaskArgs
 	if tc.taskID == 0 {
 		return createSubtaskResult{}, errors.New("create_subtask: this wake has no parent task")
 	}
-	tk, err := tc.tasks.Create(ctx, tc.companyID, &tc.taskID, args.Title, args.Description, nil)
+	tk, err := tc.tasks.Create(ctx, tc.companyID, &tc.taskID, args.Title, args.Description, audit.Agent, &tc.agentID, nil)
 	if err != nil {
 		return createSubtaskResult{}, fmt.Errorf("create_subtask: %w", err)
 	}
