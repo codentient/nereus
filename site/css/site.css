@@ -130,6 +130,7 @@ section { padding-block: var(--section-gap-s); }
 .hero__meta a:hover { color: var(--color-accent); }
 
 .hero__figure { min-height: 520px; margin: 0; border-radius: var(--radius-card); }
+.hero__figure > img { object-position: 50% 0; }
 .caption { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-cool); }
 
 /* Rows: the ledger. One idea a row, parted by hairlines. */
@@ -149,6 +150,7 @@ section { padding-block: var(--section-gap-s); }
 .show .head { margin-bottom: var(--space-2xl); }
 .show .lead { margin-top: var(--space-md); color: var(--color-cool); }
 .show__figure { height: 560px; margin: 0; border-radius: var(--radius-card); }
+.hint { display: none; margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 
 .statement p {
 	font-family: var(--font-display);
@@ -179,8 +181,8 @@ section { padding-block: var(--section-gap-s); }
 .seg button[aria-selected="true"] { background: var(--color-paper-2); color: var(--color-ink); border-color: var(--color-rule-2); }
 .seg button:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
 .switch__panel { margin: 0; }
-.switch__panel figure { height: 320px; margin: 0; border-radius: var(--radius-card); }
-.switch__panel figure > img { object-fit: contain; }
+.switch__panel figure { margin: 0; border-radius: var(--radius-card); }
+.switch__panel figure > img { position: static; width: 100%; height: auto; }
 .switch__panel figure + figcaption, .switch__panel figcaption { margin-top: var(--space-md); font-size: var(--text-sm); color: var(--color-muted); }
 .switch__panel[hidden] { display: none; }
 
@@ -216,8 +218,13 @@ footer a:hover { color: var(--color-accent); }
 	.hero__grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
 	.hero__figure { min-height: 320px; }
 	.row { grid-template-columns: minmax(0, 1fr); gap: var(--space-xs); }
-	.show__figure { display: none; }
-	.switch__panel figure { height: 160px; }
+	/* The ledger stays: a framed scroller at 1:1 scale instead of a hidden proof. */
+	.show__figure { height: 24rem; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+	.show__figure > img { position: static; width: 1230px; height: 1487px; max-width: none; }
+	/* Same treatment for the switcher: the boards are 1312px wide at 1:1. */
+	.switch__panel figure { overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; }
+	.switch__panel figure > img { width: 1312px; height: auto; max-width: none; }
+	.hint { display: block; }
 }
 
 /* Rhythm: seams vary, and the band takes the tighter 64px paper-change seam. */
