@@ -51,6 +51,14 @@ func NewADK(db *sql.DB) *ADK {
 	}
 }
 
+// NewADKWithModel builds the in-process runner with a model factory seam:
+// tests swap in a fake model instead of a provider client.
+func NewADKWithModel(db *sql.DB, newModel func(ctx context.Context, provider, modelName string) (model.LLM, error)) *ADK {
+	a := NewADK(db)
+	a.newModel = newModel
+	return a
+}
+
 // providerModel builds the ADK model for a provider. Each provider
 // resolves its own credentials from the environment (GOOGLE_API_KEY,
 // OPENAI_API_KEY, ANTHROPIC_API_KEY) when the config leaves them empty.
