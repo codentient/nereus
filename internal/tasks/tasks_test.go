@@ -594,7 +594,10 @@ func TestConcurrentCreateUnderCancelKeepsChainLiving(t *testing.T) {
 	errs := make([]error, 2)
 	var wg sync.WaitGroup
 	wg.Add(2)
-	go func() { defer wg.Done(); _, errs[0] = svc.Create(t.Context(), cid, &p.ID, "Child", "", audit.Operator, nil, nil) }()
+	go func() {
+		defer wg.Done()
+		_, errs[0] = svc.Create(t.Context(), cid, &p.ID, "Child", "", audit.Operator, nil, nil)
+	}()
 	go func() { defer wg.Done(); errs[1] = svc.SetStatus(t.Context(), cid, p.ID, StatusCancelled, nil) }()
 	wg.Wait()
 	for _, err := range errs {
