@@ -1545,6 +1545,11 @@ func TestOrgPageProviderSelects(t *testing.T) {
 	assert.Contains(t, b, `<option value="openai">openai (no API key)</option>`)
 	assert.Contains(t, b, `<option value="anthropic">anthropic (no API key)</option>`)
 	assert.Contains(t, b, "gemini, openai, anthropic have no API key on this server")
+	// The hire form fires the model-field swap on load as well, so the
+	// provider's models are listed before the operator touches anything —
+	// the same answer the config-edit form gives.
+	hire := b[strings.Index(b, "/org/hire"):strings.Index(b, `id="hire-model"`)]
+	assert.Contains(t, hire, `hx-trigger="load, change"`)
 	// The model fields are htmx swap targets with unique ids (design D4).
 	assert.Contains(t, b, `id="hire-model"`)
 	assert.Contains(t, b, fmt.Sprintf(`id="model-field-%d"`, aria))

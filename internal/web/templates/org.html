@@ -61,7 +61,7 @@
       <select name="provider"
               hx-get="/companies/{{.Company.ID}}/org/model-field"
               hx-target="#hire-model"
-              hx-trigger="change"
+              hx-trigger="load, change"
               hx-swap="innerHTML">
         {{range .Providers}}
         <option value="{{.Name}}">{{.Name}}{{if not .Configured}} (no API key){{end}}</option>
